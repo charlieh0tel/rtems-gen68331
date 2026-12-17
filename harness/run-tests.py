@@ -24,6 +24,10 @@ driven and polled (rx/Makefile; the polled one needs rx/build-polled,
 configured from rx/config-polled.ini).
 
 Usage: run-tests.py [--jobs N] [--seconds S] [--filter REGEX] [--out DIR]
+These environment variables say where things are, each with a default
+relative to this repo: RTEMS_TOOLCHAIN (the toolchain's prefix),
+RTEMS_SOURCE, RTEMS_BUILD (the gen68331 build tree) and MC683XX_RUN
+(the runner; by default the release build in ../mc683xx).
 Writes DIR/<group>/<test>.out (console and runner lines) and
 DIR/results.tsv, DIR/results.md.
 """
@@ -36,11 +40,22 @@ import subprocess
 import sys
 from pathlib import Path
 
-HOME = Path.home()
 HARNESS = Path(__file__).resolve().parent
-BUILD = HOME / "src/rtems/rtems/build/m68k/gen68331"
-OBJCOPY = HOME / "src/rtems/6/bin/m68k-rtems6-objcopy"
-RUNNER = Path("/home/ch/src/mc683xx/target/release/mc683xx-run")
+ROOT = HARNESS.parent
+
+
+def configured(variable, default):
+    """The path the environment variable gives, or the default."""
+    return Path(os.environ.get(variable) or default).resolve()
+
+
+# paths.mk has the same variables and defaults for the Makefiles.
+TOOLCHAIN = configured("RTEMS_TOOLCHAIN", ROOT / "6")
+SOURCE = configured("RTEMS_SOURCE", ROOT / "rtems")
+BUILD = configured("RTEMS_BUILD", SOURCE / "build/m68k/gen68331")
+OBJCOPY = TOOLCHAIN / "bin/m68k-rtems6-objcopy"
+RUNNER = configured("MC683XX_RUN",
+                    ROOT.parent / "mc683xx/target/release/mc683xx-run")
 BOARD = HARNESS / "gen68331.toml"
 
 # mc683xx-run exit statuses (crates/mc68331-run/src/main.rs).
