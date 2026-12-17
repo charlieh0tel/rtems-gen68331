@@ -1,7 +1,7 @@
 # RTEMS on mc683xx: handoff
 
-2026-12-16.  This hands the work from the mc683xx session (Opus) to a
-new session here.  The owner wants it in good shape.
+2026-12-16.  The state of the work, for the next session.  The owner
+wants it in good shape.
 
 ## Goal (owner, 2026-12-16)
 
@@ -82,8 +82,10 @@ name the old path, and nothing here uses them.
 - The fork is public (2026-12-16), so CI reads the submodule with no
   key.  `rtems-gen68331` is private until a review of the notes,
   licenses and paths.
-- Work moves from `~/src/rtems` to `~/src/rtems-gen68331`, the clone of
-  that repo.  The old directory stays until the owner says to delete it.
+- Work moved from `~/src/rtems` to `~/src/rtems-gen68331` on
+  2026-12-16, with the toolchain, runner, `rsb/` and `logs/`.  The old
+  directory stays until the owner says to delete it, and so does
+  `~/src/rtems-fork`, a spare clone of the fork.
 - The harness's paths are configurable, and it runs in CI.  CI builds
   the toolchain from source once and caches it, and runs the complete
   testsuite, whetstone included, on every push.
@@ -95,6 +97,22 @@ name the old path, and nothing here uses them.
 
 AGENTS.md says which pushes need the owner's yes.  After a BSP change,
 push the fork before a commit here that moves the submodule.
+
+## Next
+
+1. A build script: the toolchain (RSB 6.3, commit in
+   `notes/rtems/build.md`), the runner, and both RTEMS builds.
+2. `README.md`.
+3. CI (GitHub Actions): the toolchain built once and cached, then the
+   complete testsuite.  mc683xx's README says the runner installs with
+   `cargo install mc683xx-run`; pin the version.
+4. `run-tests.py`: types, mypy strict.
+5. Standard license headers on this repo's own files, and a LICENSE.
+6. The mc683xx example: hand the mc683xx session the hello, ticker and
+   rx images, the board file, the expected output, license notices and
+   rebuild steps.
+7. Review the notes, licenses and paths, then ask the owner about
+   making this repo public.
 
 ## Rules
 
