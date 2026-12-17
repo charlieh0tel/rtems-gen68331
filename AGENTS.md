@@ -85,9 +85,9 @@ Layout:
   change, and record the totals.
 - **Push, open a PR, create a GitHub repo, or publish anything only
   with the owner's explicit yes** for that action.  Two exceptions need
-  no asking: ordinary pushes to `charlieh0tel/rtems-gen68331` while it
-  is private, and pushes of tested commits to the `mc683xx` branch of
-  the public fork, `charlieh0tel/rtems`.  Never force-push.
+  no asking: ordinary pushes to `charlieh0tel/rtems-gen68331`, and
+  pushes of tested commits to the `mc683xx` branch of the fork,
+  `charlieh0tel/rtems`.  Both are public.  Never force-push.
 - Look for a refactor before each feature or fix, and commit it first
   with no change in behavior.
 
