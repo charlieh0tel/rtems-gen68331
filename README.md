@@ -1,0 +1,82 @@
+# rtems-gen68331
+
+RTEMS 6.3 on the Motorola MC68331: a build script, a test harness and
+notes for `m68k/gen68331`, a BSP for a generic MC68331 board.  The
+testsuite runs on the [mc683xx](https://github.com/charlieh0tel/mc683xx)
+emulator.
+
+The BSP itself is in a fork of RTEMS,
+[charlieh0tel/rtems](https://github.com/charlieh0tel/rtems), branch
+`mc683xx`: tag 6.3, the BSP, and one fix to the termios code.  It is the
+submodule `rtems/` here.
+
+## The board
+
+| | |
+| --- | --- |
+| CPU | MC68331 (CPU32) at 16.78 MHz, 32.768 kHz reference |
+| ROM | 512 Kbyte on CSBOOT, at 0x80000 once started; vectors at offset 0 |
+| RAM | 512 Kbyte on CS0, at 0 |
+| Console | The SCI, 9600 baud 8N1, interrupt-driven or polled |
+
+It needs no monitor: the BSP starts from reset.  The clocks, the baud
+rate and the polled console are BSP options;
+`rtems/bsps/m68k/gen68331/README.md` says more, and
+`harness/gen68331.toml` is the board file for mc683xx.
+
+## Building
+
+```text
+git clone --recurse-submodules https://github.com/charlieh0tel/rtems-gen68331.git
+cd rtems-gen68331
+./build.sh all
+```
+
+That builds the `m68k-rtems6` toolchain from source with RTEMS Source
+Builder (about 27 minutes on 20 cores, about 10 GB of disk while it
+builds and 2.4 GB after), installs the mc683xx runner from crates.io,
+builds RTEMS and runs the testsuite.  All of it is installed in this
+directory, not on PATH.  `./build.sh help` lists the separate steps, the packages
+Ubuntu needs, and the variables that point at a toolchain or runner
+elsewhere.
+
+## Running a program
+
+```text
+make -C harness samples
+cd harness
+../runner/bin/mc683xx-run gen68331.toml --firmware images/ticker.bin \
+    --bind console=stdio </dev/null
+```
+
+An image is a program's `objcopy -O binary`.  When a program ends, the
+BSP halts the CPU, and the runner exits with status 3 and
+`reason=halted`.
+
+## Testing
+
+`./build.sh test` runs RTEMS's testsuite and two tests of serial input.
+It takes 10 to 17 minutes on 20 cores, most of it one benchmark; leave
+that out with `--filter '^(?!benchmarks/whetstone$)'`.
+
+On mc683xx 0.9.2: 542 tests, 532 pass, 10 expected failures, none
+failed, none hung.  `harness/results/results.md` has each one, and
+`harness/run-tests.py` starts with what the outcomes mean.
+
+## What is here
+
+| Path | What |
+| --- | --- |
+| `build.sh` | Builds the toolchain, the runner and RTEMS; runs the testsuite |
+| `rtems/` | The RTEMS fork with the BSP (submodule) |
+| `harness/` | The board file, the test runner, the serial tests, reproductions, results |
+| `example/` | Prebuilt images and a board file for mc683xx's examples |
+| `ISSUES.md` | Each problem found in the BSP: symptom, cause, fix |
+| `mc683xx-bugs.md` | Suspected emulator bugs (none found) and what was exercised |
+| `notes/` | The bring-up research |
+
+## License
+
+BSD-2-Clause (`LICENSE`), except where a file says otherwise.  RTEMS has
+its own licenses, and the images in `example/` carry code under several:
+see `example/NOTICE`.

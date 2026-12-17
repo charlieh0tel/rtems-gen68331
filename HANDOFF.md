@@ -30,9 +30,7 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
   GCC 13.3) and the installed gen68331 BSP, not on PATH.  The `rsb/`
   clone built it; `logs/` has the build logs.
 - `runner/bin/mc683xx-run`: the runner, 0.9.2, which run-tests.py uses
-  by default.  In `../mc683xx`, with CARGO_TARGET_DIR set outside that
-  repo: `cargo install --locked --no-track --path crates/mc68331-run
-  --root <this directory>/runner` (about 40 s).
+  by default (`build.sh runner`).
 - `harness/`: `gen68331.toml` (board file),
   `Makefile` (sample images), `run-tests.py` (the full testsuite,
   parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests), `shim/`,
@@ -59,16 +57,8 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 
 ## Rebuilding RTEMS
 
-After a BSP change, with `toolchain/bin` on PATH for that shell only,
-in `rtems/` (about 25 s in all on 20 cores).  The polled build comes
-first, since waf remembers the last one configured:
-
-    root=$(cd .. && pwd)
-    ./waf configure --prefix="$root/toolchain" \
-        --out="$root/harness/rx/build-polled" \
-        --rtems-config="$root/harness/rx/config-polled.ini" && ./waf
-    ./waf configure --prefix="$root/toolchain" \
-        --rtems-config="$root/harness/config.ini" && ./waf && ./waf install
+After a BSP change, `./build.sh rtems` (about 25 s on 20 cores), then
+`./build.sh test`.
 
 `toolchain/` was RSB's `--prefix=$HOME/src/rtems/6` until 2026-12-16.
 GCC finds its own files after the move; libtool's `.la` files still
@@ -105,19 +95,16 @@ push the fork before a commit here that moves the submodule.
 
 ## Next
 
-1. A build script: the toolchain (RSB 6.3, commit in
-   `notes/rtems/build.md`), the runner, and both RTEMS builds.
-2. `README.md`.
-3. CI (GitHub Actions): the toolchain built once and cached, then the
-   complete testsuite.  mc683xx's README says the runner installs with
-   `cargo install mc683xx-run`; pin the version.
-4. `run-tests.py`: types, mypy strict.
-5. Standard license headers on this repo's own files, and a LICENSE.
-6. The mc683xx example: hand the mc683xx session the hello, ticker and
-   rx images, the board file, the expected output, license notices and
-   rebuild steps.
-7. Review the notes, licenses and paths, then ask the owner about
-   making this repo public.
+1. CI's first complete run.  The toolchain build there is the part that
+   could not be tried here: its time (6 hour job limit), disk and
+   package list.  GitHub drops a cache unused for 7 days, and the next
+   push then rebuilds it.
+2. The mc683xx example: hand `example/` to the mc683xx session, once the
+   owner has decided how the old RTEMS License files' text ships.
+3. Before this repo goes public: remove private paths and outdated
+   statements, most of them in `notes/`; settle
+   `notes/rtems/hello/relink/linkcmds*`, copies of an RTEMS file with no
+   license notice; move what lasts here to `README.md`.
 
 ## Rules
 

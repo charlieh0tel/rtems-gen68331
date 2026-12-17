@@ -15,7 +15,11 @@ Layout:
   stay unmodified.
 - `toolchain/`: the RSB-built `m68k-rtems6` toolchain and the installed
   gen68331 BSP.  It is not on PATH; call it by its full path.
-- `rsb/`: RTEMS Source Builder, which built `toolchain/`.
+- `rsb/`: RTEMS Source Builder, which built `toolchain/`.  Both, and
+  `runner/`, come from `build.sh` and are ignored by git.
+- `build.sh`: builds the toolchain, the runner and RTEMS, and runs the
+  testsuite; `.github/workflows/ci.yml` runs it on every push.
+- `example/`: the images, board file and notices for mc683xx's examples.
 - `harness/`: the board file, sample images, `run-tests.py`, the
   receive tests, reproductions and results.
 - `ISSUES.md`: each BSP problem with its symptom, cause and fixing

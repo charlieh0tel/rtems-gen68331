@@ -1,0 +1,155 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (C) 2026 Christopher Hoover
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+
+# Builds the toolchain once, cached, then the runner and RTEMS, and runs
+# the complete testsuite.  build.sh does the work.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # One path for saving and restoring: actions/cache matches on it too.
+  TOOLCHAIN: toolchain
+
+jobs:
+  toolchain:
+    # A pull request from a branch here was already tested by its push.
+    # Skipping this job skips test too.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    # Not ubuntu-latest: the cached binaries link to this release's
+    # libraries.  26.04 is the release the toolchain was first built on.
+    runs-on: ubuntu-26.04
+    # Never cancels a build in progress.  A later push waits for it, then
+    # finds its cache; of several waiting, only the last stays.  By ref,
+    # since a ref's caches are visible only to it and, for the default
+    # branch, to all.
+    concurrency:
+      group: toolchain-${{ github.ref }}
+      cancel-in-progress: false
+    # Under the 6 hour limit, so that a slow build still leaves its log.
+    timeout-minutes: 355
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: key
+        run: echo "key=toolchain-ubuntu-26.04-x64-$(./build.sh toolchain-id)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TOOLCHAIN }}
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - name: Install the packages the toolchain build needs
+        if: steps.cache.outputs.cache-hit != 'true'
+        # As build.sh lists them.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            bison build-essential bzip2 flex git libncurses-dev pkg-config \
+            python3-dev texinfo unzip xz-utils zlib1g-dev
+          df -h .
+      - name: Build the toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 330
+        run: |
+          ./build.sh toolchain
+          du -sh "$TOOLCHAIN"
+          df -h .
+      - name: Keep the log of a failed build
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: toolchain-log
+          path: |
+            logs/
+            rsb/rtems/rsb-report-*
+          if-no-files-found: ignore
+          retention-days: 14
+      # In this job, so a later failure in the tests cannot lose it.
+      - name: Save the toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TOOLCHAIN }}
+          key: ${{ steps.key.outputs.key }}
+
+  test:
+    needs: toolchain
+    runs-on: ubuntu-26.04
+    # A newer push to the same ref replaces a test run.
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - name: Check run-tests.py's types
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mypy"
+          "$RUNNER_TEMP/mypy/bin/pip" install --quiet mypy==2.4.0
+          "$RUNNER_TEMP/mypy/bin/mypy" --strict harness/run-tests.py
+      - name: Restore the toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TOOLCHAIN }}
+          key: ${{ needs.toolchain.outputs.key }}
+          fail-on-cache-miss: true
+      # The image's Rust is newer than the 1.99 the runner needs.
+      - name: Install the runner
+        run: ./build.sh runner
+      - name: Build RTEMS
+        run: ./build.sh rtems
+      - name: Run the testsuite
+        run: ./build.sh test --out "$RUNNER_TEMP/results"
+      - name: Summarize the results
+        if: ${{ !cancelled() }}
+        run: |
+          results="$RUNNER_TEMP/results/results.md"
+          if [[ -f "$results" ]]; then
+            cat "$results" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testsuite-results
+          path: ${{ runner.temp }}/results
+          if-no-files-found: ignore
+          retention-days: 14
