@@ -73,6 +73,15 @@ jobs:
           path: ${{ env.TOOLCHAIN }}
           key: ${{ steps.key.outputs.key }}
           lookup-only: true
+      # The build needs more than the image leaves free.  These are the
+      # largest things on it that nothing here uses.
+      - name: Free disk space
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          df -h .
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet \
+            /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h .
       - name: Install the packages the toolchain build needs
         if: steps.cache.outputs.cache-hit != 'true'
         # As build.sh lists them.
