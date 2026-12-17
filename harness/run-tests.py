@@ -14,7 +14,9 @@ with a per-test budget of board time.  Outcomes:
           shutdown, so mc683xx-run says reason=halted (exit status 3)
     FAIL  the run ended (halted, or a fault) without the END banner,
           or with an exit status other than 3
-    HANG  the budget ran out (reason=budget, exit status 0)
+    HANG  the budget ran out (reason=budget, exit status 0), or the
+          run took more than TIMEOUT of real time and was killed
+          (reason=timeout)
     XFAIL a FAIL or HANG of a test whose state is EXPECTED_FAIL
 
 The harness's own tests (HARNESS_TESTS) run the same way, with
@@ -30,12 +32,20 @@ RTEMS_SOURCE, RTEMS_BUILD (the gen68331 build tree) and MC683XX_RUN
 (the runner; by default runner/bin/mc683xx-run).
 Writes DIR/<group>/<test>.out (console and runner lines) and
 DIR/results.tsv, DIR/results.md.
+
+Exit status:
+
+    0  every test run was a PASS or an XFAIL
+    1  at least one was a FAIL or a HANG
+    2  the tests could not be run, or no test was selected: the message
+       says why, and results.tsv and results.md are not written
 """
 
 import argparse
 import concurrent.futures
 import os
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -63,6 +73,14 @@ BOARD = HARNESS / "gen68331.toml"
 EXIT_BUDGET = 0
 EXIT_HALTED = 3
 
+# Our own exit statuses.
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_NOT_RUN = 2
+
+# The most real time a run may take, in seconds.
+TIMEOUT = 3600.0
+
 DEFAULT_SECONDS = 120.0
 # Board-time budgets for tests that need more than the default.
 SECONDS = {
@@ -71,6 +89,10 @@ SECONDS = {
     "libtests/crypt01": 4000.0,
     "sptests/sprbtree01": 600.0,
 }
+
+
+class HarnessError(Exception):
+    """The tests could not be run."""
 
 
 class Test(NamedTuple):
@@ -127,6 +149,22 @@ STOPPED = re.compile(r"mc68331: stopped cycle=(\d+) instructions=(\d+) reason=(\
 FATAL = re.compile(r"(fatal|Fatal|FATAL).*")
 
 
+def check_tools() -> None:
+    """Checks that objcopy and the runner can be run."""
+    for tool, variable in ((OBJCOPY, "RTEMS_TOOLCHAIN"),
+                           (RUNNER, "MC683XX_RUN")):
+        if not (tool.is_file() and os.access(tool, os.X_OK)):
+            raise HarnessError(
+                f"{tool} is missing or not executable (see {variable})")
+
+
+def build_rx() -> None:
+    """Brings the harness's own tests up to date."""
+    status = subprocess.run(["make", "-s", "-C", HARNESS / "rx"]).returncode
+    if status != 0:
+        raise HarnessError(f"make in {HARNESS / 'rx'} failed, status {status}")
+
+
 def tests(filter_regex: str | None) -> list[Test]:
     """Every runnable test program whose group/name the regex matches."""
     found = [
@@ -134,23 +172,34 @@ def tests(filter_regex: str | None) -> list[Test]:
         for exe in sorted((BUILD / "testsuites").rglob("*.exe"))
         if not exe.name.endswith(".norun.exe")
     ]
+    if not found:
+        raise HarnessError(
+            f"no test programs in {BUILD / 'testsuites'} (see RTEMS_BUILD)")
     found.extend(HARNESS_TESTS)
-    return [test for test in found
-            if not filter_regex or re.search(filter_regex, test.key)]
+    selected = [test for test in found
+                if not filter_regex or re.search(filter_regex, test.key)]
+    if not selected:
+        raise HarnessError(f"no test matches --filter {filter_regex!r}")
+    return selected
 
 
 def judge(test: Test, budget: float, console: str, runner: str,
-          status: int) -> Row:
-    """The result of a run, from its output and exit status."""
+          status: int, timed_out: bool) -> Row:
+    """The result of a run, from its output and how it ended."""
     state_line = STATE.search(console)
     state = state_line.group(1) if state_line else "-"
     stopped = STOPPED.search(runner)
-    reason = stopped.group(3) if stopped else "?"
+    if timed_out:
+        reason = "timeout"
+    else:
+        reason = stopped.group(3) if stopped else "?"
     seconds_run = (int(stopped.group(1)) / 16777216.0) if stopped else 0.0
     ended = bool(END.search(console))
     if test.expect and not test.expect.search(console):
         ended = False
-    if status == EXIT_HALTED and reason == "halted" and ended:
+    if timed_out:
+        outcome = "HANG"
+    elif status == EXIT_HALTED and reason == "halted" and ended:
         outcome = "PASS"
     elif status == EXIT_BUDGET and reason == "budget":
         outcome = "HANG"
@@ -158,7 +207,10 @@ def judge(test: Test, budget: float, console: str, runner: str,
         outcome = "FAIL"
     if outcome != "PASS" and state == "EXPECTED_FAIL":
         outcome = "XFAIL"
-    if not BEGIN.search(console):
+    if not stopped and not timed_out and runner.strip():
+        # The runner failed, and its last line says why.
+        note = " ".join(runner.strip().splitlines()[-1].split())
+    elif not BEGIN.search(console):
         note = "no banner"
     elif ended and outcome != "PASS":
         note = "END seen"
@@ -174,24 +226,57 @@ def run_one(test: Test, out_dir: Path, seconds: float) -> Row:
     image_dir = HARNESS / "images" / test.group
     image_dir.mkdir(parents=True, exist_ok=True)
     image = image_dir / f"{test.name}.bin"
-    subprocess.run([OBJCOPY, "-O", "binary", test.exe, image], check=True)
+    objcopy = subprocess.run([OBJCOPY, "-O", "binary", test.exe, image],
+                             capture_output=True, text=True)
+    if objcopy.returncode != 0:
+        raise HarnessError(f"objcopy failed on {test.exe}, status "
+                           f"{objcopy.returncode}: {objcopy.stderr.strip()}")
     budget = SECONDS.get(test.key, seconds)
     command: list[str | Path] = [
         RUNNER, BOARD, "--firmware", image, "--bind", "console=stdio",
         "--seconds", str(budget), *test.runner_arguments,
     ]
+    timed_out = False
     with open(test.stdin, "rb") as stdin:
-        result = subprocess.run(
-            command, stdin=stdin, capture_output=True,
-            cwd=HARNESS, timeout=3600,
-        )
-    console = result.stdout.decode("latin-1")
-    runner = result.stderr.decode("latin-1")
+        try:
+            result = subprocess.run(
+                command, stdin=stdin, capture_output=True,
+                cwd=HARNESS, timeout=TIMEOUT,
+            )
+            stdout, stderr = result.stdout, result.stderr
+            status = result.returncode
+        except subprocess.TimeoutExpired as expired:
+            timed_out = True
+            stdout, stderr = expired.stdout or b"", expired.stderr or b""
+            status = -signal.SIGKILL
+    console = stdout.decode("latin-1")
+    runner = stderr.decode("latin-1")
     log = out_dir / test.group / f"{test.name}.out"
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(console + "\n--- mc683xx-run ---\n" + runner
-                   + f"exit status {result.returncode}\n")
-    return judge(test, budget, console, runner, result.returncode)
+                   + (f"killed after {TIMEOUT:.0f} s\n" if timed_out else "")
+                   + f"exit status {status}\n")
+    return judge(test, budget, console, runner, status, timed_out)
+
+
+def run_all(selected: list[Test], out_dir: Path, jobs: int | None,
+            seconds: float) -> list[Row]:
+    """Runs the tests, printing each result as it comes."""
+    rows: list[Row] = []
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        futures = [pool.submit(run_one, test, out_dir, seconds)
+                   for test in selected]
+        try:
+            for future in concurrent.futures.as_completed(futures):
+                row = future.result()
+                rows.append(row)
+                print("\t".join(row.fields()[:4]), flush=True)
+        except (HarnessError, OSError):
+            # Leaving the pool still waits for the runs in progress.
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+    rows.sort()
+    return rows
 
 
 def count_outcomes(rows: list[Row]) -> dict[str, int]:
@@ -218,7 +303,7 @@ def write_results(rows: list[Row], out_dir: Path) -> None:
             md.write("| " + " | ".join(row.fields()) + " |\n")
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
@@ -226,23 +311,23 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HARNESS / "results")
     arguments = parser.parse_args()
     out_dir: Path = arguments.out
-    out_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["make", "-s", "-C", HARNESS / "rx"], check=True)
-    selected = tests(arguments.filter)
-    rows: list[Row] = []
-    with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
-        futures = [
-            pool.submit(run_one, test, out_dir, arguments.seconds)
-            for test in selected
-        ]
-        for future in concurrent.futures.as_completed(futures):
-            row = future.result()
-            rows.append(row)
-            print("\t".join(row.fields()[:4]), flush=True)
-    rows.sort()
-    write_results(rows, out_dir)
+    try:
+        check_tools()
+        selected = tests(arguments.filter)
+        build_rx()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        rows = run_all(selected, out_dir, arguments.jobs, arguments.seconds)
+        write_results(rows, out_dir)
+    except (HarnessError, OSError) as error:
+        print(f"run-tests.py: {error}", file=sys.stderr)
+        return EXIT_NOT_RUN
     print(count_outcomes(rows), file=sys.stderr)
+    failed = [row for row in rows if row.outcome in ("FAIL", "HANG")]
+    for row in failed:
+        print(f"{row.outcome} {row.group}/{row.test}: {row.note or row.reason}",
+              file=sys.stderr)
+    return EXIT_FAILED if failed else EXIT_OK
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
