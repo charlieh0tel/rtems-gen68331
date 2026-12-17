@@ -83,9 +83,14 @@ name the old path, and nothing here uses them.
   key.  `rtems-gen68331` is private until a review of the notes,
   licenses and paths.
 - Work moved from `~/src/rtems` to `~/src/rtems-gen68331` on
-  2026-12-16, with the toolchain, runner, `rsb/` and `logs/`.  The old
-  directory stays until the owner says to delete it, and so does
-  `~/src/rtems-fork`, a spare clone of the fork.
+  2026-12-16, with the toolchain, runner, `rsb/` and `logs/`.  The owner
+  approved deleting the old directory and `~/src/rtems-fork`, a spare
+  clone of the fork: do it from a session that is not running in them,
+  once the testsuite passes here and neither holds unpushed work.
+- This repo's own files are BSD-2-Clause, Copyright (C) 2026
+  Christopher Hoover; files derived from RTEMS keep their notices.
+- CI pins mc683xx-run 0.9.2.  Raise the pin deliberately, in its own
+  commit, with the testsuite rerun.
 - The harness's paths are configurable, and it runs in CI.  CI builds
   the toolchain from source once and caches it, and runs the complete
   testsuite, whetstone included, on every push.
