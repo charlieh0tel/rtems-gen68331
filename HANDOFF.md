@@ -47,10 +47,9 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 
 ## State
 
-- Testsuite on `mc683xx-run`: 541 run, 531 PASS, 10 XFAIL, 0 FAIL, 0
-  HANG (about 3 min wall at 18 parallel; whetstone is separate, about
-  9738 s of board time).  It was last run against mc683xx release-0.9.0
-  (now 0.9.2), so rerun it first.
+- Testsuite on `mc683xx-run` 0.9.2, 2026-12-16: 542 run, 532 PASS, 10
+  XFAIL, 0 FAIL, 0 HANG (about 10 min wall at 18 jobs, whetstone with
+  its 9739 s of board time included).
 - Owner decisions already made: the double-bus-fault halt ends a run
   (exit 3, no runner flag); RAM starts at 0x1000; the system clock
   defaults to 16.777216 MHz; the console defaults to 9600 baud with an
@@ -88,8 +87,9 @@ name the old path, and nothing here uses them.
   output.
 - The installed mrm332 build is dropped; its source stays stock.
 
-Creating the GitHub repos, pushing, and going public each still need
-the owner's yes.
+The private repos `charlieh0tel/rtems-gen68331` and
+`charlieh0tel/rtems` exist, empty.  Pushing and going public each still
+need the owner's yes.
 
 ## Rules
 
