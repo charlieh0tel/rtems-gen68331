@@ -9,7 +9,7 @@ against Motorola's manuals; `ISSUES.md` has what that found and fixed.
 The BSP itself is in a fork of RTEMS,
 [charlieh0tel/rtems](https://github.com/charlieh0tel/rtems), branch
 `mc683xx`: tag 6.3, the BSP, and one fix to the termios code (canonical
-reads wait from the first open, RTEMS issue #3790).  It is the submodule
+reads wait from the first open, RTEMS issue #3790) with its test.  It is the submodule
 `rtems/` here.  RTEMS stays at 6.3.  The other BSPs are unchanged, and
 the branch is kept to clean RTEMS commits, so that they could go to
 RTEMS some day.
