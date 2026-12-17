@@ -10,6 +10,7 @@
 /harness/results-*/
 *.exe
 *.bin
+!/example/boards/*.bin
 *.elf
 *.rom
 *.map
