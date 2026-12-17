@@ -8,8 +8,11 @@ against Motorola's manuals; `ISSUES.md` has what that found and fixed.
 
 The BSP itself is in a fork of RTEMS,
 [charlieh0tel/rtems](https://github.com/charlieh0tel/rtems), branch
-`mc683xx`: tag 6.3, the BSP, and one fix to the termios code.  It is the
-submodule `rtems/` here.
+`mc683xx`: tag 6.3, the BSP, and one fix to the termios code (canonical
+reads wait from the first open, RTEMS issue #3790).  It is the submodule
+`rtems/` here.  RTEMS stays at 6.3.  The other BSPs are unchanged, and
+the branch is kept to clean RTEMS commits, so that they could go to
+RTEMS some day.
 
 ## The board
 
@@ -65,6 +68,22 @@ On mc683xx 0.9.2: 542 tests, 526 pass, 16 expected failures, none
 failed, none hung.  `harness/results/results.md` has each one, and
 `harness/run-tests.py` starts with what the outcomes mean.  A run writes
 to `harness/out/`.
+
+## Changing the BSP
+
+1. Edit `rtems/`, then `./build.sh rtems` (about 25 s on 20 cores) and
+   `./build.sh test`.
+2. Record a complete run with `./build.sh test --out harness/results`,
+   and commit `results.md` and `results.tsv`.  CI fails if its outcomes
+   differ from these.
+3. Push the fork before a commit here that moves the submodule.
+
+CI runs the complete testsuite on every push.  It builds the toolchain
+once and caches it; GitHub drops a cache unused for 7 days, and the next
+push then takes over an hour more.  CI and `build.sh` pin the runner to
+mc683xx 0.9.2: raise that in a commit of its own, with the testsuite
+rerun.  After a change to the BSP, rebuild `example/` too (its
+`README.md`).
 
 ## What is here
 

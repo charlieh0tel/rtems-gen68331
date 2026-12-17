@@ -3,10 +3,12 @@
 ## Project
 
 RTEMS 6.3 for the Motorola MC68331, run on the mc683xx emulator
-(`/home/ch/src/mc683xx`, its runner `mc683xx-run`).  The work is a new
-BSP, `m68k/gen68331`, the harness that runs the RTEMS testsuite on the
-emulator, and an example for mc683xx.  `HANDOFF.md` has the state, the
-goals and the open questions; read it first.
+(its runner is `mc683xx-run`).  The work is a new BSP,
+`m68k/gen68331`, the harness that runs the RTEMS testsuite on the
+emulator, and an example for mc683xx.  Read `README.md` first.
+
+mc683xx is <https://github.com/charlieh0tel/mc683xx>; on the owner's
+machine it is `/home/ch/src/mc683xx`.
 
 Layout:
 
@@ -26,7 +28,8 @@ Layout:
   commit.
 - `mc683xx-bugs.md`: suspected emulator bugs and what has been
   exercised.
-- `notes/`: how the BSP came about, and the toolchain.
+- `notes/`: how the BSP came about, the toolchain, and what real
+  hardware needs.
 
 ## Specifications
 
@@ -64,7 +67,7 @@ Layout:
 - Always list unresolved questions at the end.
 - **US English only, everywhere**: docs, comments, identifiers,
   messages, commit messages.  ASCII only; ask before using Unicode.
-- Keep docs (`README`, `ISSUES.md`, `HANDOFF.md`, notes) up to date
+- Keep docs (`README.md`, `ISSUES.md`, notes) up to date
   with each change, in the same commit.
 - Read code before modifying it; follow the existing patterns.  In
   RTEMS code, follow RTEMS's own coding style and commit message format
