@@ -3,7 +3,8 @@
 RTEMS 6.3 on the Motorola MC68331: a build script, a test harness and
 notes for `m68k/gen68331`, a BSP for a generic MC68331 board.  The
 testsuite runs on the [mc683xx](https://github.com/charlieh0tel/mc683xx)
-emulator.
+emulator.  **It has not run on a real MC68331**, and `ISSUES.md` (Open)
+lists what would stop it there.
 
 The BSP itself is in a fork of RTEMS,
 [charlieh0tel/rtems](https://github.com/charlieh0tel/rtems), branch

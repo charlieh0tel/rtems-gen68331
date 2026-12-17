@@ -36,7 +36,7 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
   parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests),
   `repro/` (e.g. `truncdfsf2.c`), `results/`, `images/`.
 - `ISSUES.md`: each BSP problem with its symptom, cause and fixing
-  commit.  Its "Open" list has nothing blocking.
+  commit, and what is open.
 - `mc683xx-bugs.md`: suspected emulator bugs.  None were found; it
   lists what was exercised.
 - `notes/bringup.md`: why the BSP starts from mrm332, and the choices
@@ -97,10 +97,12 @@ push the fork before a commit here that moves the submodule.
    could not be tried here: its time (6 hour job limit), disk and
    package list.  GitHub drops a cache unused for 7 days, and the next
    push then rebuilds it.
-2. A review of the BSP against the Motorola manuals is under way: would
-   it work on a real MC68331?
-3. The mc683xx example: hand `example/` to the mc683xx session once that
-   review is settled.  It ships `NOTICE` and the GPL-2.0 text (owner).
+2. Fix what the review of the BSP against the manuals found (`ISSUES.md`,
+   Open).  O1 changes the board: `harness/gen68331.toml`, the READMEs and
+   `example/`.  The review's test programs are in `logs/bsp-review/`,
+   ignored by git.
+3. The mc683xx example: hand `example/` to the mc683xx session once the
+   BSP is settled.  It ships `NOTICE` and the GPL-2.0 text (owner).
 4. Before this repo goes public (owner): keep the git history; move the
    lasting parts of this file to `README.md`, delete it, and update
    `AGENTS.md`.

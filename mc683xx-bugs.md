@@ -9,7 +9,8 @@ Latest run, 2026-12-16: 542 tests (540 RTEMS tests and 2 harness SCI
 receive tests): 532 PASS, 10 XFAIL (expected-fail state), 0 FAIL, 0
 HANG.
 
-Exercised and consistent with the manuals: SIMCR, SYNCR (W/X/Y, SLOCK),
+Exercised and consistent with the manuals: SIMCR, SYNCR (W/X/Y; SLOCK
+always reads 1, so locking is not exercised),
 SYPCR (write once, HME off), CSBOOT/CS0 moves while running from the
 reset mirror (MC68331UM 4.8, Table 4-24), PICR/PITR including PITR
 writes taking effect at the end of the current period (4.2.11), the

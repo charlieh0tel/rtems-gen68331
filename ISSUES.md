@@ -165,6 +165,55 @@ NULL).  The comment is in `bsps/m68k/gen68331/start/linkcmds`.
 
 ## Open
 
-- None blocking.  whetstone (BENCHMARK, soft-float double) passes but
+From a review of 3e95ef01d5 against the manuals, 2026-12-16.  UM is
+MC68331UM.  The emulator shows none of these by itself: it accepts byte
+writes to a 16-bit memory on one select, checks no access times, and
+always reads SLOCK as 1.  The BSP has not run on a real MC68331.
+
+Breaks real hardware:
+
+- **O1. Byte writes to RAM spoil the other byte of the word.**  One
+  select, CS0, covers a 16-bit RAM.  The MCU drives a byte onto both
+  halves of the bus, so byte writes need 8-bit banks with their own
+  selects (SIMRM 5.5.2, 5.5.3, 5.7.2; 7.11.1 is Motorola's example).
+  External logic cannot help: PEPAR = 0 takes SIZ off the pins.
+- **O2. ROM and RAM use fast termination.**  At 16.78 MHz that leaves
+  29.6 ns from chip select and 55.4 ns from address (UM Table A-6, note
+  15), too little for ordinary ROM in the worst case.
+
+Wrong in some conditions:
+
+- **O3. A receive overrun can wedge the SCI.**  The receive paths test
+  only RDRF, and a flag set between the SCSR and SCDR reads is not
+  cleared (QSMRM 5.2.3; UM D.4.6), which can leave OR set with RDRF
+  clear.  The manuals disagree on whether OR alone interrupts and blocks
+  reception (UM D.4.5, 6-29; QSMRM 5-8, 5-11, 5-20).  Inherited.
+- **O4. tcsetattr() and the last close change SCCR1 with interrupts
+  on.**  TIE can come back after the transmitter finished, which
+  garbles output; and a request withdrawn before its acknowledge may be
+  spurious (CPU32RM 6.2.11; SIMRM 6.4.3), which is fatal here.
+  Inherited.
+- **O5. Baud rates with large errors are accepted.**  115200 is 9 % slow
+  at 16.78 MHz (UM 6.4.3.3).  A GEN68331_CONSOLE_BAUD that termios does
+  not know leaves it with B0.
+- **O6. Parity and 7-bit characters use the wrong SCCR1 modes** (UM
+  Table 6-6).  Inherited.
+- **O7. Some tick lengths are wrong.**  Between 31.1 and 62.5 ms every
+  tick is 62.5 ms; at 1 s uptime stands still; under 122 us ticks are
+  122 us.  10 ms, 1 ms and 500 us are right.
+
+Latent:
+
+- **O8.** start_c trusts SLOCK right after changing W and Y.  The
+  default does not change them.  Inherited.
+- **O9.** The clock options accept frequencies beyond the parts'
+  ratings (UM Tables A-4, A-4a).
+- **O10.** SCCR0 is rewritten while the SCI runs (UM D.4.4), which can
+  garble the last characters before a baud change.  Inherited.
+- **O11.** Ports E and F become outputs, nearly all driven low, so AS, DS
+  and SIZ are not available to the board (UM 4.9).  Inherited, and not
+  in the BSP's README.
+
+Not a problem: whetstone (BENCHMARK, soft-float double) passes but
   needs 9738 s of board time at 16.78 MHz (102.7 KIPS, 10 m 44 s wall);
   run-tests.py gives it a 40000 s budget.
