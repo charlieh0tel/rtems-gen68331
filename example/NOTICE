@@ -195,7 +195,8 @@ POSSIBILITY OF SUCH DAMAGE.
 
 Its exception says that linking with RTEMS objects does not by itself
 cause the resulting executable to be covered by the GPL.  The source of
-these files, as built, is in the RTEMS commit named above.
+these files, as built, is in the RTEMS commit named above.  The GPL's
+version 2 is in GPL-2.0.txt, beside this file.
 
 
 From:

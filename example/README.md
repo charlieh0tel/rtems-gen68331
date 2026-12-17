@@ -12,7 +12,7 @@ file that runs them, and their console output, for mc683xx's
 | `boards/rtems-rx.bin` | `harness/rx/rx.c`: interrupt-driven SCI input and output through termios |
 | `rx-input.txt` | What to type at `rtems-rx.bin` |
 | `golden/` | Each program's console, CR LF line ends as LF |
-| `NOTICE` | The licenses of what the images hold; it goes wherever they go |
+| `NOTICE`, `GPL-2.0.txt` | The licenses of what the images hold; they go wherever the images go |
 | `Makefile` | Rebuilds the images (`make`) and goldens (`make goldens`), compares them (`make check`) |
 
 ## Running
