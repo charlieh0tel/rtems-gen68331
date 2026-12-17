@@ -104,8 +104,9 @@ EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_NOT_RUN = 2
 
-# The most real time a run may take, in seconds.
-TIMEOUT = 3600.0
+# The most real time a run may take, in seconds: whetstone takes about
+# 1000 on a fast core.
+TIMEOUT = 7200.0
 
 DEFAULT_SECONDS = 120.0
 # Board-time budgets for tests that need more than the default.
