@@ -32,7 +32,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly ROOT
 
-# RTEMS Source Builder: tag 6.3 (notes/rtems/build.md).
+# RTEMS Source Builder: tag 6.3 (notes/build.md).
 readonly RSB_URL='https://gitlab.rtems.org/rtems/tools/rtems-source-builder.git'
 readonly RSB_COMMIT='10b4e2fa2358c884a086840e5a14f8ffafbb29d2'
 readonly RSB_BUILD_SET='6/rtems-m68k'

@@ -74,7 +74,7 @@ to `harness/out/`.
 | `example/` | Prebuilt images and a board file for mc683xx's examples |
 | `ISSUES.md` | Each problem found in the BSP: symptom, cause, fix |
 | `mc683xx-bugs.md` | Suspected emulator bugs (none found) and what was exercised |
-| `notes/` | The bring-up research |
+| `notes/` | How the BSP came about, and the toolchain |
 
 ## License
 

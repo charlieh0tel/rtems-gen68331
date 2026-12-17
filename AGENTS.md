@@ -26,7 +26,7 @@ Layout:
   commit.
 - `mc683xx-bugs.md`: suspected emulator bugs and what has been
   exercised.
-- `notes/`: the bring-up research.
+- `notes/`: how the BSP came about, and the toolchain.
 
 ## Specifications
 

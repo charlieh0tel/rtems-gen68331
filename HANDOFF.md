@@ -33,17 +33,14 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
   by default (`build.sh runner`).
 - `harness/`: `gen68331.toml` (board file),
   `Makefile` (sample images), `run-tests.py` (the full testsuite,
-  parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests), `shim/`,
+  parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests),
   `repro/` (e.g. `truncdfsf2.c`), `results/`, `images/`.
 - `ISSUES.md`: each BSP problem with its symptom, cause and fixing
   commit.  Its "Open" list has nothing blocking.
 - `mc683xx-bugs.md`: suspected emulator bugs.  None were found; it
   lists what was exercised.
-- `notes/rtems-bringup.md`: the original research (BSP survey, map,
-  plan, step 0 and 3 results, the gen68331 commit table, testsuite
-  totals).  `notes/rtems/` holds the step-0 bare-metal shim/hello and
-  the mrm332 build notes.  Copied from mc683xx's
-  `.claude/scratch/`, which stays as well.
+- `notes/bringup.md`: why the BSP starts from mrm332, and the choices
+  since.  `notes/build.md`: the toolchain's versions, time and disk.
 
 ## State
 
@@ -100,12 +97,13 @@ push the fork before a commit here that moves the submodule.
    could not be tried here: its time (6 hour job limit), disk and
    package list.  GitHub drops a cache unused for 7 days, and the next
    push then rebuilds it.
-2. The mc683xx example: hand `example/` to the mc683xx session, once the
-   owner has decided how the old RTEMS License files' text ships.
-3. Before this repo goes public: remove private paths and outdated
-   statements, most of them in `notes/`; settle
-   `notes/rtems/hello/relink/linkcmds*`, copies of an RTEMS file with no
-   license notice; move what lasts here to `README.md`.
+2. A review of the BSP against the Motorola manuals is under way: would
+   it work on a real MC68331?
+3. The mc683xx example: hand `example/` to the mc683xx session once that
+   review is settled.  It ships `NOTICE` and the GPL-2.0 text (owner).
+4. Before this repo goes public (owner): keep the git history; move the
+   lasting parts of this file to `README.md`, delete it, and update
+   `AGENTS.md`.
 
 ## Rules
 
