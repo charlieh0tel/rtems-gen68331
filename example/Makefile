@@ -27,7 +27,7 @@
 # from the current gen68331 build (README.md).
 SHELL := /bin/bash -o pipefail
 include ../harness/paths.mk
-RUNNER ?= $(ROOT)/runner/bin/mc683xx-run
+MC683XX_RUN ?= $(ROOT)/runner/bin/mc683xx-run
 
 NAMES := hello ticker rx
 IMAGES := $(NAMES:%=boards/rtems-%.bin)
@@ -47,7 +47,7 @@ HALTED := 3
 
 # $(call run,NAME): NAME's console, its CR LF line ends as LF.  Fails
 # unless the run ends in a halt.
-run = { $(RUNNER) boards/rtems.toml --firmware boards/rtems-$(1).bin \
+run = { $(MC683XX_RUN) boards/rtems.toml --firmware boards/rtems-$(1).bin \
 	--bind console=stdio --seconds 60 $(FLAGS_$(1)) <$(INPUT_$(1)); \
 	test $$? -eq $(HALTED); } | sed 's/\r$$//'
 
@@ -65,7 +65,8 @@ $(foreach name,$(NAMES),$(eval $(call image,$(name))))
 # Rewrites the goldens from the images in boards/.
 goldens: $(NAMES:%=golden-%)
 golden-%:
-	$(call run,$*) >golden/rtems-$*.golden
+	$(call run,$*) >golden/rtems-$*.golden.new
+	mv golden/rtems-$*.golden.new golden/rtems-$*.golden
 
 # Compares the images in boards/ with the goldens; builds nothing.
 check: $(NAMES:%=check-%)
