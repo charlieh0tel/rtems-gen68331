@@ -69,11 +69,13 @@ That was 636 tests; excluding those that do not fit the board's memory
 left 540, plus the harness's two receive tests.
 `harness/results/results.md` has the latest run.
 
-The 10 expected failures: seven IMFS rename and symlink tests and
+The 16 expected failures: seven IMFS rename and symlink tests and
 `psxfenv01`, which RTEMS itself expects; `spfatal26`, since the m68k
 port reports no CPU exception as a fatal source; and `stringto01`, since
 libgcc's m68k `__truncdfsf2` ignores overflow
-(`harness/repro/truncdfsf2.c`).
+(`harness/repro/truncdfsf2.c`); `spintrcritical01` to `05`, too slow on
+this board, and `spconsole01`, which needs 115200 baud (`ISSUES.md`, 15
+and 18).
 
 A polled console reads one character a tick, so faster input overruns
 the SCI's single receive buffer; the harness feeds that test one

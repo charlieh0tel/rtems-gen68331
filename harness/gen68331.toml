@@ -25,7 +25,7 @@
 
 # A minimal MC68331 board for RTEMS's m68k/gen68331 BSP: a 512 Kbyte ROM
 # on CSBOOT (at 0x80000 once the BSP's start code moves it; the reset
-# vectors come from its copy at 0), a 512 Kbyte RAM on CS0 at 0, a
+# vectors come from its copy at 0), a 512 Kbyte RAM at 0, its upper byte on CS0 and lower on CS1, a
 # 32.768 kHz reference (the BSP's GEN68331_REFERENCE_CLOCK_HZ; it sets
 # SYNCR for GEN68331_SYSTEM_CLOCK_HZ, 16.78 MHz by default), the SCI on
 # a console.  The image is the
@@ -53,7 +53,10 @@ attach = [{ select = "CSBOOT", role = "read" }]
 name = "ram"
 size = 0x80000
 writable = true
-attach = [{ select = "CS0" }]
+attach = [
+  { select = "CS0", lane = "upper" },
+  { select = "CS1", lane = "lower" },
+]
 
 [[net]]
 name = "console-out"

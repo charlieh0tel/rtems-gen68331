@@ -112,12 +112,12 @@ EXIT_NOT_RUN = 2
 # 1000 on a fast core.
 TIMEOUT = 7200.0
 
-DEFAULT_SECONDS = 120.0
+DEFAULT_SECONDS = 240.0
 # Board-time budgets for tests that need more than the default.
 SECONDS = {
     "benchmarks/dhrystone": 600.0,
     "benchmarks/whetstone": 40000.0,
-    "libtests/crypt01": 4000.0,
+    "libtests/crypt01": 6000.0,
     "sptests/sprbtree01": 600.0,
 }
 

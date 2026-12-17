@@ -3,8 +3,8 @@
 RTEMS 6.3 on the Motorola MC68331: a build script, a test harness and
 notes for `m68k/gen68331`, a BSP for a generic MC68331 board.  The
 testsuite runs on the [mc683xx](https://github.com/charlieh0tel/mc683xx)
-emulator.  **It has not run on a real MC68331**, and `ISSUES.md` (Open)
-lists what would stop it there.
+emulator.  **It has not run on a real MC68331.**  The BSP was reviewed
+against Motorola's manuals; `ISSUES.md` has what that found and fixed.
 
 The BSP itself is in a fork of RTEMS,
 [charlieh0tel/rtems](https://github.com/charlieh0tel/rtems), branch
@@ -17,12 +17,13 @@ submodule `rtems/` here.
 | --- | --- |
 | CPU | MC68331 (CPU32) at 16.78 MHz, 32.768 kHz reference |
 | ROM | 512 Kbyte on CSBOOT, at 0x80000 once started; vectors at offset 0 |
-| RAM | 512 Kbyte on CS0, at 0 |
+| RAM | 512 Kbyte, 16 bits wide, at 0: the upper byte on CS0, the lower on CS1 |
 | Console | The SCI, 9600 baud 8N1, interrupt-driven or polled |
 
-It needs no monitor: the BSP starts from reset.  The clocks, the baud
-rate and the polled console are BSP options;
-`rtems/bsps/m68k/gen68331/README.md` says more, and
+It needs no monitor: the BSP starts from reset.  The clocks, the
+memories' wait states, the baud rate and the polled console are BSP
+options; `rtems/bsps/m68k/gen68331/README.md` says more, with the access
+times the memories need, and
 `harness/gen68331.toml` is the board file for mc683xx.
 
 ## Building
@@ -60,7 +61,7 @@ BSP halts the CPU, and the runner exits with status 3 and
 It takes 10 to 17 minutes on 20 cores, most of it one benchmark; leave
 that out with `--filter '^(?!benchmarks/whetstone$)'`.
 
-On mc683xx 0.9.2: 542 tests, 532 pass, 10 expected failures, none
+On mc683xx 0.9.2: 542 tests, 526 pass, 16 expected failures, none
 failed, none hung.  `harness/results/results.md` has each one, and
 `harness/run-tests.py` starts with what the outcomes mean.  A run writes
 to `harness/out/`.

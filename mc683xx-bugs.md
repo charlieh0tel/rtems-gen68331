@@ -6,12 +6,12 @@ RTEMS 6.3 testsuite, gen68331 BSP (the submodule `rtems/`, branch
 **None found.**  Every non-pass was traced to the BSP (fixed, see
 `ISSUES.md`), to board size, or to RTEMS/toolchain expectations.
 Latest run, 2026-12-16: 542 tests (540 RTEMS tests and 2 harness SCI
-receive tests): 532 PASS, 10 XFAIL (expected-fail state), 0 FAIL, 0
+receive tests): 526 PASS, 16 XFAIL (expected-fail state), 0 FAIL, 0
 HANG.
 
 Exercised and consistent with the manuals: SIMCR, SYNCR (W/X/Y; SLOCK
 always reads 1, so locking is not exercised),
-SYPCR (write once, HME off), CSBOOT/CS0 moves while running from the
+SYPCR (write once, HME off), CSBOOT/CS0/CS1 moves while running from the
 reset mirror (MC68331UM 4.8, Table 4-24), PICR/PITR including PITR
 writes taking effect at the end of the current period (4.2.11), the
 QSM SCI polled and interrupt-driven TX (QILR/QIVR, termios tests),

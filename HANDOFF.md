@@ -22,7 +22,7 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 - `rtems/`: the RTEMS fork, a submodule: `origin` is
   `charlieh0tel/rtems`, and RTEMS's own repo is the remote `upstream`
   in the original clone.  Based on tag 6.3 (de23ff5960); its branch
-  `mc683xx` has 14 commits adding `bsps/m68k/gen68331` (a copy of
+  `mc683xx` has 27 commits adding `bsps/m68k/gen68331` (a copy of
   mrm332, then fixes) and one cpukit termios fix (20ffaeb70b,
   canonical reads wait from the first open; upstream issue #3790,
   unmerged).  `git log 6.3..mc683xx`.  mrm332 is stock.
@@ -40,13 +40,14 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 - `mc683xx-bugs.md`: suspected emulator bugs.  None were found; it
   lists what was exercised.
 - `notes/bringup.md`: why the BSP starts from mrm332, and the choices
-  since.  `notes/build.md`: the toolchain's versions, time and disk.
+  since.  `notes/hardware.md`: what a real board needs.
+  `notes/build.md`: the toolchain's versions, time and disk.
 
 ## State
 
-- Testsuite on `mc683xx-run` 0.9.2, 2026-12-16: 542 run, 532 PASS, 10
-  XFAIL, 0 FAIL, 0 HANG (about 10 min wall at 18 jobs, whetstone with
-  its 9739 s of board time included).
+- Testsuite on `mc683xx-run` 0.9.2, 2026-12-16: 542 run, 526 PASS, 16
+  XFAIL, 0 FAIL, 0 HANG (14 min wall at 20 jobs, whetstone with
+  its 16437 s of board time included).
 - Owner decisions already made: the double-bus-fault halt ends a run
   (exit 3, no runner flag); RAM starts at 0x1000; the system clock
   defaults to 16.777216 MHz; the console defaults to 9600 baud with an
@@ -77,6 +78,10 @@ name the old path, and nothing here uses them.
   once the testsuite passes here and neither holds unpushed work.
 - This repo's own files are BSD-2-Clause, Copyright (C) 2026
   Christopher Hoover; files derived from RTEMS keep their notices.
+- `rtems-gen68331` goes public as soon as CI passes and the docs are
+  merged (Next): the owner has said yes, no more asking.
+- spintrcritical01 to 05 stay expected failures, and long ticks work
+  rather than being refused.
 - CI pins mc683xx-run 0.9.2.  Raise the pin deliberately, in its own
   commit, with the testsuite rerun.
 - The harness's paths are configurable, and it runs in CI.  CI builds
@@ -86,6 +91,12 @@ name the old path, and nothing here uses them.
   test) with license notices and rebuild steps.  The mc683xx session
   adds it; this one supplies the images, board file and expected
   output.
+- All that the review of the BSP against the manuals found was to be
+  fixed before the example goes out, and is (`ISSUES.md`, 14 to 25).  RAM
+  is on two selects, CS0 the upper byte and CS1 the lower; the wait
+  states are options, ROM 1 and RAM 0; ports E and F keep their reset
+  values; baud rates and ticks the hardware cannot do are errors.  The
+  review's test programs are in `logs/bsp-review/`, ignored by git.
 - The installed mrm332 build is dropped; its source stays stock.
 
 AGENTS.md says which pushes need the owner's yes.  After a BSP change,
@@ -97,13 +108,9 @@ push the fork before a commit here that moves the submodule.
    could not be tried here: its time (6 hour job limit), disk and
    package list.  GitHub drops a cache unused for 7 days, and the next
    push then rebuilds it.
-2. Fix what the review of the BSP against the manuals found (`ISSUES.md`,
-   Open).  O1 changes the board: `harness/gen68331.toml`, the READMEs and
-   `example/`.  The review's test programs are in `logs/bsp-review/`,
-   ignored by git.
-3. The mc683xx example: hand `example/` to the mc683xx session once the
-   BSP is settled.  It ships `NOTICE` and the GPL-2.0 text (owner).
-4. Before this repo goes public (owner): keep the git history; move the
+2. The mc683xx example: hand `example/` to the mc683xx session.  It
+   ships `NOTICE` and the GPL-2.0 text (owner).
+3. Before this repo goes public (owner): keep the git history; move the
    lasting parts of this file to `README.md`, delete it, and update
    `AGENTS.md`.
 
