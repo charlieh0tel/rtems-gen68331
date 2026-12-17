@@ -1,10 +1,11 @@
 # gen68331 issues
 
-RTEMS 6.3 (de23ff5960), local branch `mc683xx` in `~/src/rtems/rtems`.
+RTEMS 6.3 (de23ff5960), branch `mc683xx` of
+<https://github.com/charlieh0tel/rtems>, the submodule `rtems/`.
 `bsps/m68k/gen68331` started as a verbatim copy of `bsps/m68k/mrm332`
 (54013c4422); mrm332 stays stock.  Each entry: symptom, cause, fix.
-Board: `~/src/rtems/harness/gen68331.toml` on mc683xx-run
-(release-0.9.0).  Nothing is published.
+Board: `harness/gen68331.toml` on mc683xx-run, 0.9.0 when these were
+found and fixed.
 
 ## 1. `.data` not copied on a board with zeroed RAM
 

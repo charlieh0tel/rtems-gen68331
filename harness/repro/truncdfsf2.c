@@ -26,7 +26,7 @@
  */
 
 /* (float) of doubles in and beyond float's range: libgcc's
- * __truncdfsf2 (lb1sf68.S for the cpu32 multilib). */
+ * __truncdfsf2 (fpgnulib.c for the cpu32 multilib). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

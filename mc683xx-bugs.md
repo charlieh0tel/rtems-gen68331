@@ -1,14 +1,13 @@
 # Suspected mc683xx emulator bugs from the RTEMS testsuite
 
-RTEMS 6.3 testsuite, gen68331 BSP (`~/src/rtems/rtems`, branch
-`mc683xx`), on `/home/ch/src/mc683xx/target/release/mc683xx-run`
-built from release-0.9.0, board `~/src/rtems/harness/gen68331.toml`.
+RTEMS 6.3 testsuite, gen68331 BSP (the submodule `rtems/`, branch
+`mc683xx`), on mc683xx-run 0.9.2, board `harness/gen68331.toml`.
 
 **None found.**  Every non-pass was traced to the BSP (fixed, see
-`~/src/rtems/ISSUES.md`), to board size, or to RTEMS/toolchain
-expectations.  Latest run: 541 tests (539 RTEMS tests and 2 harness SCI receive tests,
-whetstone skipped; it passed earlier at 9738 s of board time): 531
-PASS, 10 XFAIL (expected-fail state), 0 FAIL, 0 HANG.
+`ISSUES.md`), to board size, or to RTEMS/toolchain expectations.
+Latest run, 2026-12-16: 542 tests (540 RTEMS tests and 2 harness SCI
+receive tests): 532 PASS, 10 XFAIL (expected-fail state), 0 FAIL, 0
+HANG.
 
 Exercised and consistent with the manuals: SIMCR, SYNCR (W/X/Y, SLOCK),
 SYPCR (write once, HME off), CSBOOT/CS0 moves while running from the
