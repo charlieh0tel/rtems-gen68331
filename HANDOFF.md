@@ -67,7 +67,8 @@ first, since waf remembers the last one configured:
     ./waf configure --prefix="$root/toolchain" \
         --out="$root/harness/rx/build-polled" \
         --rtems-config="$root/harness/rx/config-polled.ini" && ./waf
-    ./waf configure --prefix="$root/toolchain" && ./waf && ./waf install
+    ./waf configure --prefix="$root/toolchain" \
+        --rtems-config="$root/harness/config.ini" && ./waf && ./waf install
 
 `toolchain/` was RSB's `--prefix=$HOME/src/rtems/6` until 2026-12-16.
 GCC finds its own files after the move; libtool's `.la` files still
@@ -78,22 +79,22 @@ name the old path, and nothing here uses them.
 - Two repos: `rtems-gen68331` (this directory) and an RTEMS fork,
   `rtems`, branch `mc683xx`, as its submodule at `rtems/`.  RTEMS stays
   at 6.3.
-- Both private at first; public after a review of the notes, licenses
-  and paths.  Push the fork to an ordinary private repo: GitHub's Fork
-  button makes a public repo's fork public.
+- The fork is public (2026-12-16), so CI reads the submodule with no
+  key.  `rtems-gen68331` is private until a review of the notes,
+  licenses and paths.
+- Work moves from `~/src/rtems` to `~/src/rtems-gen68331`, the clone of
+  that repo.  The old directory stays until the owner says to delete it.
 - The harness's paths are configurable, and it runs in CI.  CI builds
-  the toolchain from source once and caches it.
+  the toolchain from source once and caches it, and runs the complete
+  testsuite, whetstone included, on every push.
 - The mc683xx example uses prebuilt images (hello, ticker and the rx
   test) with license notices and rebuild steps.  The mc683xx session
   adds it; this one supplies the images, board file and expected
   output.
 - The installed mrm332 build is dropped; its source stays stock.
 
-The private repos `charlieh0tel/rtems-gen68331` and
-`charlieh0tel/rtems` exist.  The owner approved their first push
-(`mc683xx` and the tag `6.3`; `main`) on 2026-12-16.  Later pushes and
-going public each need the owner's yes.  After a BSP change, push the
-fork before a commit here that moves the submodule.
+AGENTS.md says which pushes need the owner's yes.  After a BSP change,
+push the fork before a commit here that moves the submodule.
 
 ## Rules
 

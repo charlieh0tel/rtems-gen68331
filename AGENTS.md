@@ -77,7 +77,10 @@ Layout:
 - Rerun the testsuite (`harness/run-tests.py`) before committing a BSP
   change, and record the totals.
 - **Push, open a PR, create a GitHub repo, or publish anything only
-  with the owner's explicit yes** for that action.
+  with the owner's explicit yes** for that action.  One exception:
+  ordinary pushes to `charlieh0tel/rtems-gen68331` need no asking while
+  it is private.  Never force-push.  The fork `charlieh0tel/rtems` is
+  public, so each push to it needs a yes.
 - Look for a refactor before each feature or fix, and commit it first
   with no change in behavior.
 
