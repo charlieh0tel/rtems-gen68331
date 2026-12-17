@@ -24,9 +24,10 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
   mrm332, then fixes) and one cpukit termios fix (20ffaeb70b,
   canonical reads wait from the first open; upstream issue #3790,
   unmerged).  `git log 6.3..mc683xx`.  mrm332 is stock.
-- `6/`: the RSB 6.3 toolchain (`6/bin/m68k-rtems6-*`, GCC 13.3), not
-  on PATH.  The `rsb/` clone and `logs/` built it.
-- `harness/` (115 MB, not a repo): `gen68331.toml` (board file),
+- `toolchain/`: the RSB 6.3 toolchain (`toolchain/bin/m68k-rtems6-*`,
+  GCC 13.3) and the installed gen68331 BSP, not on PATH.  The `rsb/`
+  clone built it; `logs/` has the build logs.
+- `harness/`: `gen68331.toml` (board file),
   `Makefile` (sample images), `run-tests.py` (the full testsuite,
   parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests), `shim/`,
   `repro/` (e.g. `truncdfsf2.c`), `results/`, `images/`.
@@ -51,17 +52,21 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
   defaults to 16.777216 MHz; the console defaults to 9600 baud with an
   option to change it; there is an option for a polled console.
 
-## First tidy step
+## Rebuilding RTEMS
 
-Rename `6/` to a name that says what it is (e.g. `toolchain/`; the
-owner asked why it's called `6`).  It was RSB's
-`--prefix=$HOME/src/rtems/6`, after RTEMS's `/opt/rtems/6` convention.
-The RTEMS build's `waf configure --prefix` recorded it, and so did the
-harness, the notes and this file.  So: move it, re-run `waf configure
---prefix=<new>`, `waf` and `waf install` in `rtems/` for gen68331 (and
-mrm332 if kept), update every path (`grep -rn 'rtems/6'`), check that
-`m68k-rtems6-gcc` still finds its own files (GCC is relocatable;
-verify with a sample build), and rerun the testsuite.
+After a BSP change, with `toolchain/bin` on PATH for that shell only,
+in `rtems/` (about 25 s in all on 20 cores).  The polled build comes
+first, since waf remembers the last one configured:
+
+    root=$(cd .. && pwd)
+    ./waf configure --prefix="$root/toolchain" \
+        --out="$root/harness/rx/build-polled" \
+        --rtems-config="$root/harness/rx/config-polled.ini" && ./waf
+    ./waf configure --prefix="$root/toolchain" && ./waf && ./waf install
+
+`toolchain/` was RSB's `--prefix=$HOME/src/rtems/6` until 2026-12-16.
+GCC finds its own files after the move; libtool's `.la` files still
+name the old path, and nothing here uses them.
 
 ## Decisions (owner, 2026-12-16)
 

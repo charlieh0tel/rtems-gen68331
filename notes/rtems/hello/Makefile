@@ -3,7 +3,7 @@
 # the sample at 0x10000 (0x90000 once the shim maps the ROM there).
 CC := /usr/bin/m68k-linux-gnu-gcc
 OBJCOPY := /usr/bin/m68k-linux-gnu-objcopy
-RTEMS_OBJCOPY := $(HOME)/src/rtems/6/bin/m68k-rtems6-objcopy
+RTEMS_OBJCOPY := $(HOME)/src/rtems/toolchain/bin/m68k-rtems6-objcopy
 SAMPLES := $(HOME)/src/rtems/rtems/build/m68k/mrm332/testsuites/samples
 CFLAGS := -mcpu=cpu32 -nostdlib -static -Wl,--build-id=none -Wa,--fatal-warnings
 PROGRAM_OFFSET := 65536
@@ -32,7 +32,7 @@ clean:
 # and on .ctors and .dtors, whose -1 sentinels it drops likewise.
 # Otherwise the samples' own link (RTEMS build c4che LDFLAGS, the
 # samples group's ldflags and use-after).
-RTEMS_GCC := $(HOME)/src/rtems/6/bin/m68k-rtems6-gcc
+RTEMS_GCC := $(HOME)/src/rtems/toolchain/bin/m68k-rtems6-gcc
 RTEMS_SRC := $(HOME)/src/rtems/rtems
 BUILD := $(RTEMS_SRC)/build/m68k/mrm332
 LDFLAGS := -qrtems -mcpu=cpu32 -Wl,--gc-sections -Wl,--wrap=printf -Wl,--wrap=puts -Wl,--wrap=putchar \

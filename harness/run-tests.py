@@ -50,7 +50,7 @@ def configured(variable, default):
 
 
 # paths.mk has the same variables and defaults for the Makefiles.
-TOOLCHAIN = configured("RTEMS_TOOLCHAIN", ROOT / "6")
+TOOLCHAIN = configured("RTEMS_TOOLCHAIN", ROOT / "toolchain")
 SOURCE = configured("RTEMS_SOURCE", ROOT / "rtems")
 BUILD = configured("RTEMS_BUILD", SOURCE / "build/m68k/gen68331")
 OBJCOPY = TOOLCHAIN / "bin/m68k-rtems6-objcopy"

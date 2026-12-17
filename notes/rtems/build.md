@@ -4,6 +4,9 @@
 profile edits, no sudo.  BSP unmodified (6.3 built, no 6.1 fallback
 needed).
 
+`toolchain/` was called `6/` until 2026-12-16, when the mrm332 build
+and install were also deleted; the source is stock and can be rebuilt.
+
 ## Outputs
 
 - `~/src/rtems/rtems/build/m68k/mrm332/testsuites/samples/hello.exe`
@@ -13,8 +16,8 @@ needed).
   0x90000, so it spans 0x90000-0xa263f).
 - Other samples beside it: base_sp, capture, minimum.norun, nsecs,
   paranoia, ticker, unlimited (`.exe`).
-- RTEMS installed: `~/src/rtems/6/m68k-rtems6/mrm332/`.
-- Tools: `~/src/rtems/6/bin/m68k-rtems6-*` (gcc, binutils, gdb,
+- RTEMS installed: `~/src/rtems/toolchain/m68k-rtems6/mrm332/`.
+- Tools: `~/src/rtems/toolchain/bin/m68k-rtems6-*` (gcc, binutils, gdb,
   rtems-tools).
 
 hello.exe layout:
@@ -35,10 +38,10 @@ hello.exe layout:
   (gitlab.rtems.org/rtems/rtos/rtems).
 - GCC 13.3.0 20240521, Newlib 1b3dcfd, rtems-tools adf3e254d08f.
   Multilib includes `mcpu32;@mcpu=cpu32`.
-- Build set `6/rtems-m68k`, `--prefix=$HOME/src/rtems/6 --jobs=20`.
+- Build set `6/rtems-m68k`, `--prefix=$HOME/src/rtems/toolchain --jobs=20`.
 - RTEMS config: `./waf bspdefaults --rtems-bsps=m68k/mrm332` unchanged
   (BUILD_SAMPLES is already True by default), `./waf configure
-  --prefix=$HOME/src/rtems/6 && ./waf && ./waf install`.
+  --prefix=$HOME/src/rtems/toolchain && ./waf && ./waf install`.
 
 ## Time and disk
 

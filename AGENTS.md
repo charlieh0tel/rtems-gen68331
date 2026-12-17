@@ -13,10 +13,9 @@ Layout:
 - `rtems/`: an RTEMS clone.  Branch `mc683xx`, based on tag 6.3,
   holds the BSP and one cpukit fix.  The stock BSPs (mrm332 among them)
   stay unmodified.
-- `6/`: the RSB-built `m68k-rtems6` toolchain and installed BSPs, to
-  be renamed (HANDOFF.md, First tidy step).  It is not on PATH; call
-  it by its full path.
-- `rsb/`: RTEMS Source Builder, which built `6/`.
+- `toolchain/`: the RSB-built `m68k-rtems6` toolchain and the installed
+  gen68331 BSP.  It is not on PATH; call it by its full path.
+- `rsb/`: RTEMS Source Builder, which built `toolchain/`.
 - `harness/`: the board file, sample images, `run-tests.py`, the
   receive tests, reproductions and results.
 - `ISSUES.md`: each BSP problem with its symptom, cause and fixing

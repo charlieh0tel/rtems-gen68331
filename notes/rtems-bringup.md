@@ -95,7 +95,7 @@ macros.  The CPU32 libgcc above helps only bare-metal C.
    (or clone `rtems-source-builder` at tag 6.3).  It fetches its own
    sources during the build, about 380 MB of tarballs.
 2. `cd ~/src/rtems-source-builder-6.3/rtems && ../source-builder/sb-check`
-3. `../source-builder/sb-set-builder --prefix=$HOME/src/rtems/6 6/rtems-m68k`
+3. `../source-builder/sb-set-builder --prefix=$HOME/src/rtems/toolchain 6/rtems-m68k`
    builds binutils, gcc+newlib, gdb and rtems-tools for
    `m68k-rtems6`.  Sizes from the 6.1-rc1 m68k build report
    (https://lists.rtems.org/pipermail/build/2024-January/050489.html):
@@ -109,7 +109,7 @@ macros.  The CPU32 libgcc above helps only bare-metal C.
    waf:
    `./waf bspdefaults --rtems-bsps=m68k/mrm332 > config.ini`, set
    `BUILD_SAMPLES = True`, then
-   `./waf configure --prefix=$HOME/src/rtems/6 && ./waf && ./waf install`.
+   `./waf configure --prefix=$HOME/src/rtems/toolchain && ./waf && ./waf install`.
    The result is `build/m68k/mrm332/testsuites/samples/hello.exe`.
    It takes minutes and a few hundred MB.
    Risk: the project marked mrm332 obsolete and no longer tests it,
@@ -263,7 +263,7 @@ Whether to commit `rtems.bin` itself is the owner's call.
    selects and the console path before any RTEMS work.
 1. **Approval: download and build the RSB `6/rtems-m68k` toolchain**
    (6.3 tarball, about 380 MB fetched, about 10 GB peak and 2.2 GB
-   installed, about 30-60 minutes) into `~/src/rtems/6`, off PATH.
+   installed, about 30-60 minutes) into `~/src/rtems/toolchain`, off PATH.
 2. **Approval: download and build RTEMS 6.3** (or 6.1) for
    `m68k/mrm332` with `BUILD_SAMPLES=True` (minutes, a few hundred
    MB).
@@ -278,7 +278,7 @@ Whether to commit `rtems.bin` itself is the owner's call.
 ## Questions for the owner
 
 1. OK to fetch the RSB 6.3 tarball and build `6/rtems-m68k` into
-   `~/src/rtems/6` (about 10 GB peak disk, about 30-60 minutes)?
+   `~/src/rtems/toolchain` (about 10 GB peak disk, about 30-60 minutes)?
 2. OK to fetch and build RTEMS 6.3 for `m68k/mrm332` (fall back to
    6.1 if 6.3's mrm332 no longer builds)?
 3. Accept the MRM332 map (RAM at 0, ROM at 0x80000) over the 58503A's
@@ -407,7 +407,7 @@ group's `-Wl,--wrap=printf/puts/putchar`, `-lrtemstest`) with
 build's hello.exe; function order differs (library order).
 
 Debugging used `--trace exceptions`, `--watch-code`, `--position` and
-`--gdb 127.0.0.1:34567` with `~/src/rtems/6/bin/m68k-rtems6-gdb -batch`
+`--gdb 127.0.0.1:34567` with `~/src/rtems/toolchain/bin/m68k-rtems6-gdb -batch`
 (hbreak on `boot_card`, `bsp_fatal_extension`; `bt`).
 
 ### Console output
