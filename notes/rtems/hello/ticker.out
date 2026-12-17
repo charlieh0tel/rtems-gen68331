@@ -1,0 +1,30 @@
+
+
+*** BEGIN OF TEST CLOCK TICK ***
+*** TEST VERSION: 6.0.0.de23ff5960decc2db58e75188a0ca28f4c6864d8
+*** TEST STATE: EXPECTED_PASS
+*** TEST BUILD:
+*** TEST TOOLS: 13.3.0 20240521 (RTEMS 6, RSB 10b4e2fa2358c884a086840e5a14f8ffafbb29d2-modified, Newlib 1b3dcfd)
+TTTA2  - rteA1  - rtemA3  - rtemms_clock_ges_clock_ges_clock_get_tod - t_t_tod - 09:09:00:tod 00:00   - 12/09:00   00:12/31/031/1988
+01988
+   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:05   12/31/1988
+TA2  - rtems_clock_get_tod - 09:00:10   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:10   12/31/1988
+TA3  - rtems_clock_get_tod - 09:00:15   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:15   12/31/1988
+TA2  - rtems_clock_get_tod - 09:00:20   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:20   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:25   12/31/1988
+TA3  - rtems_clock_get_tod - 09:00:30   12/TA2  - 31/rtems_cl1988
+ock_get_tod - 09:00:30   12/31/1988
+TA1  - rtems_clock_get_tod - 09:00:30   12/31/1988
+
+*** END OF TEST CLOCK TICK ***
+
+
+[ RTEMS shutdown ]
+RTEMS version: 6.0.0.de23ff5960decc2db58e75188a0ca28f4c6864d8
+RTEMS tools: 13.3.0 20240521 (RTEMS 6, RSB 10b4e2fa2358c884a086840e5a14f8ffafbb29d2-modified, Newlib 1b3dcfd)
+executing thread ID: 0x0a010002
+executing thread name: TA1 

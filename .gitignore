@@ -1,0 +1,19 @@
+# The RTEMS Source Builder clone, the toolchain it built, and its logs.
+/6/
+/toolchain/
+/rsb/
+/logs/
+# The RTEMS clone, until it is a submodule.
+/rtems/
+# Built by the harness.
+/harness/images/
+/harness/rx/build-polled/
+/harness/results/*/
+/harness/results-*/
+*.exe
+*.bin
+*.elf
+*.rom
+*.map
+*.o
+__pycache__/

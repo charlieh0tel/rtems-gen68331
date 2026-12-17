@@ -1,0 +1,90 @@
+# RTEMS on mc683xx: handoff
+
+2026-12-16.  This hands the work from the mc683xx session (Opus) to a
+new session here.  The owner wants it in good shape.
+
+## Goal (owner, 2026-12-16)
+
+1. **Its own GitHub repo**, `rtems-gen68331`: the harness, the board
+   file, a build script, CI and docs, with the RTEMS fork that holds
+   the BSP as a submodule (Decisions, below).
+2. **An example in mc683xx**: a board file plus a gated test that runs
+   an RTEMS image (`make rtems` or similar).  This touches the mc683xx
+   repo, so work out with the owner which session does it.
+3. **Local tidy**: nothing lives only in scratch or in an agent's
+   memory.  Everything is in a git repo with a README.
+
+Upstreaming to RTEMS is for later, if at all (owner, 2026-12-16): keep
+the `mc683xx` branch to clean RTEMS commits so that it stays possible.
+
+## Where things are
+
+- `rtems/`: an RTEMS git clone, tag 6.3 (de23ff5960).  Local branch
+  `mc683xx` has 14 commits adding `bsps/m68k/gen68331` (a copy of
+  mrm332, then fixes) and one cpukit termios fix (20ffaeb70b,
+  canonical reads wait from the first open; upstream issue #3790,
+  unmerged).  `git log 6.3..mc683xx`.  mrm332 is stock.
+- `6/`: the RSB 6.3 toolchain (`6/bin/m68k-rtems6-*`, GCC 13.3), not
+  on PATH.  The `rsb/` clone and `logs/` built it.
+- `harness/` (115 MB, not a repo): `gen68331.toml` (board file),
+  `Makefile` (sample images), `run-tests.py` (the full testsuite,
+  parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests), `shim/`,
+  `repro/` (e.g. `truncdfsf2.c`), `results/`, `images/`.
+- `ISSUES.md`: each BSP problem with its symptom, cause and fixing
+  commit.  Its "Open" list has nothing blocking.
+- `mc683xx-bugs.md`: suspected emulator bugs.  None were found; it
+  lists what was exercised.
+- `notes/rtems-bringup.md`: the original research (BSP survey, map,
+  plan, step 0 and 3 results, the gen68331 commit table, testsuite
+  totals).  `notes/rtems/` holds the step-0 bare-metal shim/hello and
+  the mrm332 build notes.  Copied from mc683xx's
+  `.claude/scratch/`, which stays as well.
+
+## State
+
+- Testsuite on `mc683xx-run`: 541 run, 531 PASS, 10 XFAIL, 0 FAIL, 0
+  HANG (about 3 min wall at 18 parallel; whetstone is separate, about
+  9738 s of board time).  It was last run against mc683xx release-0.9.0
+  (now 0.9.2), so rerun it first.
+- Owner decisions already made: the double-bus-fault halt ends a run
+  (exit 3, no runner flag); RAM starts at 0x1000; the system clock
+  defaults to 16.777216 MHz; the console defaults to 9600 baud with an
+  option to change it; there is an option for a polled console.
+
+## First tidy step
+
+Rename `6/` to a name that says what it is (e.g. `toolchain/`; the
+owner asked why it's called `6`).  It was RSB's
+`--prefix=$HOME/src/rtems/6`, after RTEMS's `/opt/rtems/6` convention.
+The RTEMS build's `waf configure --prefix` recorded it, and so did the
+harness, the notes and this file.  So: move it, re-run `waf configure
+--prefix=<new>`, `waf` and `waf install` in `rtems/` for gen68331 (and
+mrm332 if kept), update every path (`grep -rn 'rtems/6'`), check that
+`m68k-rtems6-gcc` still finds its own files (GCC is relocatable;
+verify with a sample build), and rerun the testsuite.
+
+## Decisions (owner, 2026-12-16)
+
+- Two repos: `rtems-gen68331` (this directory) and an RTEMS fork,
+  `rtems`, branch `mc683xx`, as its submodule at `rtems/`.  RTEMS stays
+  at 6.3.
+- Both private at first; public after a review of the notes, licenses
+  and paths.  Push the fork to an ordinary private repo: GitHub's Fork
+  button makes a public repo's fork public.
+- The harness's paths are configurable, and it runs in CI.  CI builds
+  the toolchain from source once and caches it.
+- The mc683xx example uses prebuilt images (hello, ticker and the rx
+  test) with license notices and rebuild steps.  The mc683xx session
+  adds it; this one supplies the images, board file and expected
+  output.
+- The installed mrm332 build is dropped; its source stays stock.
+
+Creating the GitHub repos, pushing, and going public each still need
+the owner's yes.
+
+## Rules
+
+`AGENTS.md` here holds the standing rules.  mc683xx's own are in
+`/home/ch/src/mc683xx/AGENTS.md`.  The mc683xx session (named
+`mc683xx`) can answer questions about the emulator, the runner and the
+board files.  The new repo carries `AGENTS.md`.
