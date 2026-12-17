@@ -32,9 +32,9 @@ status is 3 and standard error ends with `reason=halted`:
 
 | Image | Board time | Cycles | Instructions | Host time, unpaced |
 | --- | --- | --- | --- | --- |
-| hello | 0.634 s | 10622124 | 1565458 | 0.1 s |
-| ticker | 36.025 s | 604383032 | 4874544 | 0.3 s |
-| rx | 1.355 s | 22717055 | 1643352 | 0.1 s |
+| hello | 0.650 s | 10901740 | 1013185 | 0.1 s |
+| ticker | 36.047 s | 604774781 | 3669129 | 0.2 s |
+| rx | 1.357 s | 22758885 | 1079092 | 0.1 s |
 
 Runs repeat exactly.  The console's text does not depend on the cycle
 counts, but it holds RTEMS's commit and the tools' versions, so another
@@ -49,8 +49,8 @@ build of RTEMS needs new goldens.
 ## How the images were built
 
 - RTEMS: <https://github.com/charlieh0tel/rtems>, branch `mc683xx`,
-  commit 3e95ef01d5041ac1f7d3e90793ee804aa5a3efa0: tag 6.3
-  (de23ff5960decc2db58e75188a0ca28f4c6864d8) and 14 commits.  Its
+  commit 33d244fb4153c5a0250ecbfc0605e4ddc073e035: tag 6.3
+  (de23ff5960decc2db58e75188a0ca28f4c6864d8) and 27 commits.  Its
   version string reads 6.0.0.
 - RTEMS's options: `harness/config.ini`, with `-Os`.
 - Toolchain: RTEMS Source Builder tag 6.3, commit
@@ -63,9 +63,9 @@ build of RTEMS needs new goldens.
 SHA-256:
 
 ```text
-4d1a81b0edc10a650b9e755d0318700e739b1d951f6e43de682152e374e8c487  rtems-hello.bin
-886f6afd4d62772a5d0d52c1eeac608d57fe8250a32e46815931be87c882b8b3  rtems-ticker.bin
-8454d112f197f87db6e7e2f08dedd4f0f241121d604aed086e98660e265ac627  rtems-rx.bin
+a44b7e200fb993a7c8ae759dcc81399e68f561dddd8f5c096e2eca405cc2f869  rtems-hello.bin
+076c778e5cf052748294dd4d7e5999b98b2dcefc6a41bf0aa59982a5ec756785  rtems-ticker.bin
+1d7f917b8ed0fab2a8657a480b97e0a1590fdbcc7f5f381f5ad012708cbac6b6  rtems-rx.bin
 ```
 
 Builds of that commit in two directories gave the same images.

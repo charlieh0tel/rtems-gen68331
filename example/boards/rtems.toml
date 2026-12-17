@@ -1,6 +1,6 @@
 # A minimal board for RTEMS's m68k/gen68331 BSP: a 512 Kbyte ROM on
 # CSBOOT (at 0x80000 once the BSP's start code moves it; the reset
-# vectors come from its copy at 0), a 512 Kbyte RAM on CS0 at 0, and the
+# vectors come from its copy at 0), a 512 Kbyte RAM at 0, its upper byte on CS0 and lower on CS1, and the
 # SCI on a console at 9600 baud.  The three images are prebuilt RTEMS
 # 6.3 programs, not under this project's license (their NOTICE); run
 # one with
@@ -33,7 +33,10 @@ attach = [{ select = "CSBOOT", role = "read" }]
 name = "ram"
 size = 0x80000
 writable = true
-attach = [{ select = "CS0" }]
+attach = [
+  { select = "CS0", lane = "upper" },
+  { select = "CS1", lane = "lower" },
+]
 
 [[net]]
 name = "console-out"

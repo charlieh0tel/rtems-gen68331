@@ -8,7 +8,7 @@ and versions.
 
   1-3. RTEMS 6.3 with the m68k/gen68331 BSP
        (https://github.com/charlieh0tel/rtems, commit
-       3e95ef01d5041ac1f7d3e90793ee804aa5a3efa0): the kernel, the BSP,
+       33d244fb4153c5a0250ecbfc0605e4ddc073e035): the kernel, the BSP,
        the test support library and the hello and ticker samples.
        Nearly all BSD-2-Clause; six files are under the older RTEMS
        License.
@@ -21,10 +21,8 @@ and versions.
 What is linked was read from each program's link map; the notices are
 copied from the sources.  In section 2, "(rx)" marks the files in
 rtems-rx.bin only.
-These RTEMS files carry no license notice of their own:
-bsps/m68k/gen68331/console/sci.c and sci.h,
-bsps/m68k/gen68331/include/gen68331.h and
-bsps/include/libchip/sersupp.h.
+One RTEMS file carries no license notice of its own:
+bsps/m68k/gen68331/include/gen68331.h.
 
 The rx program itself is harness/rx/rx.c in rtems-gen68331,
 BSD-2-Clause, with the license text in section 1.
