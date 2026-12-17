@@ -5,9 +5,9 @@
 /logs/
 # Built by the harness.
 /harness/images/
+/harness/out/
 /harness/rx/build-polled/
 /harness/results/*/
-/harness/results-*/
 *.exe
 *.bin
 !/example/boards/*.bin

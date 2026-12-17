@@ -58,7 +58,8 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 ## Rebuilding RTEMS
 
 After a BSP change, `./build.sh rtems` (about 25 s on 20 cores), then
-`./build.sh test`.
+`./build.sh test`.  To record a complete run, `./build.sh test --out
+harness/results`, and commit its two tables.
 
 `toolchain/` was RSB's `--prefix=$HOME/src/rtems/6` until 2026-12-16.
 GCC finds its own files after the move; libtool's `.la` files still

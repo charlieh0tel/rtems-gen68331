@@ -43,7 +43,9 @@ with a per-test budget of board time.  Outcomes:
     HANG  the budget ran out (reason=budget, exit status 0), or the
           run took more than TIMEOUT of real time and was killed
           (reason=timeout)
-    XFAIL a FAIL or HANG of a test whose state is EXPECTED_FAIL
+    XFAIL a FAIL of a test whose state is EXPECTED_FAIL, if the BSP
+          halted the CPU (exit status 3); a HANG, a fault or a failed
+          runner is never expected
 
 The harness's own tests (HARNESS_TESTS) run the same way, with
 standard input fed from a file and a pattern the console must match
@@ -57,7 +59,9 @@ relative to this repo: RTEMS_TOOLCHAIN (the toolchain's prefix),
 RTEMS_SOURCE, RTEMS_BUILD (the gen68331 build tree) and MC683XX_RUN
 (the runner; by default runner/bin/mc683xx-run).
 Writes DIR/<group>/<test>.out (console and runner lines) and
-DIR/results.tsv, DIR/results.md.
+DIR/results.tsv, DIR/results.md.  DIR is out/ by default; the tables in
+results/ are the record of the last complete run, which --out results
+replaces.
 
 Exit status:
 
@@ -187,7 +191,14 @@ def check_tools() -> None:
 
 def build_rx() -> None:
     """Brings the harness's own tests up to date."""
-    status = subprocess.run(["make", "-s", "-C", HARNESS / "rx"]).returncode
+    # The same paths, since make would take relative ones from rx/.
+    environment = os.environ | {
+        "RTEMS_TOOLCHAIN": str(TOOLCHAIN),
+        "RTEMS_SOURCE": str(SOURCE),
+        "RTEMS_BUILD": str(BUILD),
+    }
+    status = subprocess.run(["make", "-s", "-C", HARNESS / "rx"],
+                            env=environment).returncode
     if status != 0:
         raise HarnessError(f"make in {HARNESS / 'rx'} failed, status {status}")
 
@@ -232,7 +243,8 @@ def judge(test: Test, budget: float, console: str, runner: str,
         outcome = "HANG"
     else:
         outcome = "FAIL"
-    if outcome != "PASS" and state == "EXPECTED_FAIL":
+    if (outcome == "FAIL" and state == "EXPECTED_FAIL"
+            and status == EXIT_HALTED and reason == "halted"):
         outcome = "XFAIL"
     if not stopped and not timed_out and runner.strip():
         # The runner failed, and its last line says why.
@@ -335,7 +347,7 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
     parser.add_argument("--filter")
-    parser.add_argument("--out", type=Path, default=HARNESS / "results")
+    parser.add_argument("--out", type=Path, default=HARNESS / "out")
     arguments = parser.parse_args()
     out_dir: Path = arguments.out
     try:

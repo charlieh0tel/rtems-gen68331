@@ -61,7 +61,8 @@ that out with `--filter '^(?!benchmarks/whetstone$)'`.
 
 On mc683xx 0.9.2: 542 tests, 532 pass, 10 expected failures, none
 failed, none hung.  `harness/results/results.md` has each one, and
-`harness/run-tests.py` starts with what the outcomes mean.
+`harness/run-tests.py` starts with what the outcomes mean.  A run writes
+to `harness/out/`.
 
 ## What is here
 
