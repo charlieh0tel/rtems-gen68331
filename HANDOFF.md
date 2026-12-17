@@ -27,6 +27,10 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 - `toolchain/`: the RSB 6.3 toolchain (`toolchain/bin/m68k-rtems6-*`,
   GCC 13.3) and the installed gen68331 BSP, not on PATH.  The `rsb/`
   clone built it; `logs/` has the build logs.
+- `runner/bin/mc683xx-run`: the runner, 0.9.2, which run-tests.py uses
+  by default.  In `../mc683xx`, with CARGO_TARGET_DIR set outside that
+  repo: `cargo install --locked --no-track --path crates/mc68331-run
+  --root <this directory>/runner` (about 40 s).
 - `harness/`: `gen68331.toml` (board file),
   `Makefile` (sample images), `run-tests.py` (the full testsuite,
   parallel, PASS/XFAIL/FAIL/HANG), `rx/` (SCI receive tests), `shim/`,

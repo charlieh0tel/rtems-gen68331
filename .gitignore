@@ -1,5 +1,6 @@
 # The RTEMS Source Builder clone, the toolchain it built, and its logs.
 /toolchain/
+/runner/
 /rsb/
 /logs/
 # The RTEMS clone, until it is a submodule.
