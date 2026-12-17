@@ -10,8 +10,8 @@ goals and the open questions; read it first.
 
 Layout:
 
-- `rtems/`: an RTEMS clone.  Branch `mc683xx`, based on tag 6.3,
-  holds the BSP and one cpukit fix.  The stock BSPs (mrm332 among them)
+- `rtems/`: the RTEMS fork, a submodule.  Branch `mc683xx`, based on
+  tag 6.3, holds the BSP and one cpukit fix.  The stock BSPs (mrm332 among them)
   stay unmodified.
 - `toolchain/`: the RSB-built `m68k-rtems6` toolchain and the installed
   gen68331 BSP.  It is not on PATH; call it by its full path.

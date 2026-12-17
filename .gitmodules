@@ -1,0 +1,4 @@
+[submodule "rtems"]
+	path = rtems
+	url = git@github.com:charlieh0tel/rtems.git
+	branch = mc683xx

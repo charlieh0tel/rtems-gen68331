@@ -19,7 +19,9 @@ the `mc683xx` branch to clean RTEMS commits so that it stays possible.
 
 ## Where things are
 
-- `rtems/`: an RTEMS git clone, tag 6.3 (de23ff5960).  Local branch
+- `rtems/`: the RTEMS fork, a submodule: `origin` is
+  `charlieh0tel/rtems`, and RTEMS's own repo is the remote `upstream`
+  in the original clone.  Based on tag 6.3 (de23ff5960); its branch
   `mc683xx` has 14 commits adding `bsps/m68k/gen68331` (a copy of
   mrm332, then fixes) and one cpukit termios fix (20ffaeb70b,
   canonical reads wait from the first open; upstream issue #3790,
@@ -88,8 +90,10 @@ name the old path, and nothing here uses them.
 - The installed mrm332 build is dropped; its source stays stock.
 
 The private repos `charlieh0tel/rtems-gen68331` and
-`charlieh0tel/rtems` exist, empty.  Pushing and going public each still
-need the owner's yes.
+`charlieh0tel/rtems` exist.  The owner approved their first push
+(`mc683xx` and the tag `6.3`; `main`) on 2026-12-16.  Later pushes and
+going public each need the owner's yes.  After a BSP change, push the
+fork before a commit here that moves the submodule.
 
 ## Rules
 

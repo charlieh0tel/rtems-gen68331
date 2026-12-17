@@ -3,8 +3,6 @@
 /runner/
 /rsb/
 /logs/
-# The RTEMS clone, until it is a submodule.
-/rtems/
 # Built by the harness.
 /harness/images/
 /harness/rx/build-polled/
